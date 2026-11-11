@@ -7086,6 +7086,9 @@ AArch64TTIImpl::getSpliceCost(VectorType *Tp, int Index,
     return InstructionCost::getInvalid();
 
   std::pair<InstructionCost, MVT> LT = getTypeLegalizationCost(Tp);
+  if (!LT.first.isValid())
+    return InstructionCost::getInvalid();
+
   Type *LegalVTy = EVT(LT.second).getTypeForEVT(Tp->getContext());
   EVT PromotedVT = LT.second.getScalarType() == MVT::i1
                        ? TLI->getPromotedVTForPredicate(EVT(LT.second))

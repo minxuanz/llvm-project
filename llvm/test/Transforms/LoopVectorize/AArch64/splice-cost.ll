@@ -28,3 +28,22 @@ for.body:
 exit:
   ret void
 }
+
+define i128 @moo(i128 %init) "target-features"="+sve" optsize {
+; CHECK-LABEL: 'moo'
+; CHECK:  Cost of Invalid for VF vscale x 2: EMIT vp<[[VP:%[0-9]+]]> = first-order splice ir<%s>, ir<%next>
+;
+entry:
+  %next = add i128 %init, 1
+  br label %loop
+
+loop:
+  %iv = phi i32 [ 0, %entry ], [ %iv.next, %loop ]
+  %s = phi i128 [ %init, %entry ], [ %next, %loop ]
+  %iv.next = add nuw nsw i32 %iv, 1
+  %exit.cond = icmp eq i32 %iv.next, 100
+  br i1 %exit.cond, label %exit, label %loop
+
+exit:
+  ret i128 %s
+}
